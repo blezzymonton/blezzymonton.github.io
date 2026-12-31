@@ -46,10 +46,12 @@ $('.rail').forEach(function(r){
 
 /* full-screen player */
 var names={short:'Short film',aiugc:'AI UGC ads',ugc:'Non AI UGC ads',film:'AI film ads',music:'Music ads',velo:'Velocity edits'};
-var box=document.querySelector('dialog'),film=box.querySelector('video'),label=box.querySelector('.name'),err=box.querySelector('.err'),nav=$('.nv',box),cat,num,from,deep=false;
+var box=document.querySelector('dialog'),film=box.querySelector('video'),label=box.querySelector('.name'),err=box.querySelector('.err'),nav=$('.nv',box),cat,num,list=[],from,deep=false;
+/* the player follows the left-to-right order on the page */
+function row(c){return $(".desk .frame").map(function(b){return b.dataset.v}).filter(function(v){return v.replace(/\d$/,"")===c})}
 function show(id){
-  cat=id.replace(/\d$/,'');num=+(id.match(/\d$/)||[0])[0];
-  label.textContent=names[cat]+(num?', '+num+' of 4':'');nav.forEach(function(b){b.hidden=!num});
+  cat=id.replace(/\d$/,'');list=row(cat);num=/\d$/.test(id)?list.indexOf(id)+1:0;
+  label.textContent=names[cat]+(num?', '+num+' of '+list.length:'');nav.forEach(function(b){b.hidden=!num});
   err.hidden=true;film.poster='images/v_'+id+'.webp';unhook();if(id==='short')longFilm();else{film.src='videos/'+id+'.mp4';roll()}
 }
 function roll(){var p=film.play();if(p)p.catch(function(){})}
@@ -70,7 +72,7 @@ function longFilm(){
   if(window.Hls)return begin();
   var t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.light.min.js';t.onload=t.onerror=begin;document.head.appendChild(t);
 }
-function step(d){show(cat+((num-1+d+4)%4+1))}
+function step(d){show(list[(num-1+d+list.length)%list.length])}
 function stop(){film.pause();unhook();if(film.getAttribute('src')){film.removeAttribute('src');film.load()}}
 function shut(){
   stop();if(box.open)box.close();root.classList.remove('locked');fit();
