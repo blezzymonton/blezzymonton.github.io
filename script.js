@@ -49,7 +49,15 @@ var names={short:'Short film',aiugc:'AI UGC ads',ugc:'Non AI UGC ads',film:'AI f
 var box=document.querySelector('dialog'),film=box.querySelector('video'),label=box.querySelector('.name'),err=box.querySelector('.err'),nav=$('.nv',box),cat,num,list=[],from,deep=false;
 /* the player follows the left-to-right order on the page */
 function row(c){return $(".desk .frame").map(function(b){return b.dataset.v}).filter(function(v){return v.replace(/\d$/,"")===c})}
+/* visitor stats: counts which videos get opened; does nothing if the counter is blocked */
+function tally(id){
+  try{
+    var b=document.querySelector('.frame[data-v="'+id+'"]'),c=names[id.replace(/\d$/,'')],t=b.getAttribute('aria-label').replace(/^Play: /,'');
+    if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'video-'+id,title:id==='short'?t:c+': '+t,event:true});
+  }catch(e){}
+}
 function show(id){
+  tally(id);
   cat=id.replace(/\d$/,'');list=row(cat);num=/\d$/.test(id)?list.indexOf(id)+1:0;
   label.textContent=names[cat]+(num?', '+num+' of '+list.length:'');nav.forEach(function(b){b.hidden=!num});
   err.hidden=true;film.poster='images/v_'+id+'.webp';unhook();if(id==='short')longFilm();else{film.src='videos/'+id+'.mp4';roll()}
